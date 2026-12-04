@@ -36,3 +36,26 @@
     background: #c5a059;
   }
 }
+
+/* Section-by-Section Scroll Snap */
+.snap-container {
+  height: 100vh;
+  overflow-y: auto;
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 1024px) {
+  .snap-container {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+.snap-section {
+  min-height: 100vh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}

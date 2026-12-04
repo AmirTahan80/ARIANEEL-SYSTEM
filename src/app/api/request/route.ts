@@ -1,4 +1,23 @@
 import { NextResponse } from "next/server";
+import fs from "fs/promises";
+import path from "path";
+
+export interface StoredRequest {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  category: string;
+  clientType: "personal" | "company";
+  companyName: string | null;
+  registrationNumber: string | null;
+  description: string;
+  attachmentName: string | null;
+  routedTo: { staffName: string; staffEmail: string };
+  createdAt: string;
+}
+
+const DB_PATH = path.join(process.cwd(), "requests-data.json");
 
 const CATEGORY_ROUTING: Record<
   string,
@@ -26,6 +45,25 @@ const CATEGORY_ROUTING: Record<
   },
 };
 
+async function readRequests(): Promise<StoredRequest[]> {
+  try {
+    const raw = await fs.readFile(DB_PATH, "utf-8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeRequests(items: StoredRequest[]): Promise<void> {
+  await fs.writeFile(DB_PATH, JSON.stringify(items, null, 2), "utf-8");
+}
+
+export async function GET() {
+  const items = await readRequests();
+  return NextResponse.json({ ok: true, requests: items });
+}
+
 export async function POST(req: Request) {
   try {
     const formData = await req.formData();
@@ -34,7 +72,10 @@ export async function POST(req: Request) {
     const phone = String(formData.get("phone") || "").trim();
     const email = String(formData.get("email") || "").trim();
     const category = String(formData.get("category") || "توسعه کسب‌وکار").trim();
-    const clientType = String(formData.get("clientType") || "personal").trim();
+    const clientType =
+      String(formData.get("clientType") || "personal").trim() === "company"
+        ? "company"
+        : "personal";
     const companyName = String(formData.get("companyName") || "").trim();
     const registrationNumber = String(
       formData.get("registrationNumber") || ""
@@ -67,20 +108,23 @@ export async function POST(req: Request) {
         ? { name: file.name, size: file.size, type: file.type }
         : null;
 
-    // Log structured request dispatch on server
-    console.log("[ARIANEEL REQUEST DISPATCH]", {
-      routedTo: target,
-      category,
-      clientType,
+    const newRecord: StoredRequest = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name,
       phone,
       email: email || null,
+      category,
+      clientType,
       companyName: clientType === "company" ? companyName : null,
       registrationNumber: clientType === "company" ? registrationNumber : null,
       description,
-      attachment: fileInfo,
-      timestamp: new Date().toISOString(),
-    });
+      attachmentName: fileInfo?.name || null,
+      routedTo: target,
+      createdAt: new Date().toISOString(),
+    };
+
+    const existing = await readRequests();
+    await writeRequests([newRecord, ...existing]);
 
     return NextResponse.json({
       ok: true,
