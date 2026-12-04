@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="cyanGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="bronzeGlow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c5a059"/>
+      <stop offset="100%" stop-color="#8b6b32"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <!-- Architectural Grid -->
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 75 H800 M0 150 H800 M0 225 H800 M0 300 H800 M0 375 H800"/>
+    <path d="M100 0 V450 M200 0 V450 M300 0 V450 M400 0 V450 M500 0 V450 M600 0 V450 M700 0 V450"/>
+  </g>
+  <!-- Smart HVAC Ductwork & Piping -->
+  <path d="M120 150 H320 L380 210 H680" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M120 150 H320 L380 210 H680" stroke="#06b6d4" stroke-width="12" stroke-opacity="0.15" stroke-linecap="round"/>
+  <path d="M120 290 H280 L340 230 H520 L570 280 H680" stroke="url(#bronzeGlow)" stroke-width="3" stroke-linecap="round"/>
+  <!-- Nodes & Valves -->
+  <circle cx="320" cy="150" r="8" fill="#0f172a" stroke="#06b6d4" stroke-width="3"/>
+  <circle cx="380" cy="210" r="10" fill="#0f172a" stroke="#06b6d4" stroke-width="3"/>
+  <circle cx="520" cy="230" r="8" fill="#0f172a" stroke="#c5a059" stroke-width="3"/>
+  <!-- Central Chiller / AHU Unit -->
+  <rect x="430" y="100" width="140" height="80" rx="8" fill="#1e293b" fill-opacity="0.7" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="475" cy="140" r="22" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="475" cy="140" r="8" fill="#06b6d4" fill-opacity="0.4"/>
+  <line x1="515" y1="125" x2="550" y2="125" stroke="#c5a059" stroke-width="2"/>
+  <line x1="515" y1="140" x2="550" y2="140" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="515" y1="155" x2="540" y2="155" stroke="#94a3b8" stroke-width="2"/>
+</svg>
