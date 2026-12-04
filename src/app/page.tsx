@@ -108,37 +108,7 @@ export default function HomePage() {
     return () => observer.disconnect();
   }, []);
 
-  // Silky-smooth wheel navigation between sections on desktop
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (window.innerWidth < 1024) return;
-      // Don't hijack scroll if a modal is open
-      if (document.querySelector(".fixed.inset-0.z-50")) return;
-      if (Math.abs(e.deltaY) < 12) return;
-
-      e.preventDefault();
-      if (isAnimatingRef.current) return;
-
-      const direction = e.deltaY > 0 ? 1 : -1;
-      const nextIdx = Math.max(
-        0,
-        Math.min(SECTION_IDS.length - 1, activeIndex + direction)
-      );
-
-      if (nextIdx !== activeIndex) {
-        const nextEl = document.getElementById(SECTION_IDS[nextIdx].id);
-        if (nextEl) {
-          smoothScrollToElement(nextEl);
-        }
-      }
-    };
-
-    container.addEventListener("wheel", handleWheel, { passive: false });
-    return () => container.removeEventListener("wheel", handleWheel);
-  }, [activeIndex, smoothScrollToElement]);
+  // Native scrolling (wheel & middle-button auto-scroll) works smoothly with CSS scroll-snap-type: y proximity.
 
   return (
     <div className="min-h-screen bg-[#0b0f17] text-slate-100">
