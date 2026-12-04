@@ -35,14 +35,25 @@ interface StaffPortalModalProps {
   onClose: () => void;
 }
 
-const STAFF_USER = "admin";
-const STAFF_PASS = "arianeel1405";
+interface StaffAccount {
+  username: string;
+  password: string;
+  fullName: string;
+  role: string;
+}
+
+const STAFF_ACCOUNTS: StaffAccount[] = [
+  { username: "3368", password: "9988", fullName: "امیر طهان", role: "توسعه‌دهنده ارشد" },
+  { username: "3342", password: "4488", fullName: "محمد طهان", role: "مدیر عامل" },
+  { username: "3352", password: "7755", fullName: "افسانه طهان", role: "مهندس معمار" },
+  { username: "3322", password: "5566", fullName: "بهنوش اکبری", role: "مارکتینگ و PM" },
+];
 
 export default function StaffPortalModal({
   open,
   onClose,
 }: StaffPortalModalProps) {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentStaff, setCurrentStaff] = useState<StaffAccount | null>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState<string | null>(null);
@@ -53,17 +64,19 @@ export default function StaffPortalModal({
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      if (sessionStorage.getItem("arianeel_staff_auth") === "true") {
-        setIsLoggedIn(true);
+      const savedUser = sessionStorage.getItem("arianeel_staff_user");
+      if (savedUser) {
+        const found = STAFF_ACCOUNTS.find((s) => s.username === savedUser);
+        if (found) setCurrentStaff(found);
       }
     }
   }, []);
 
   useEffect(() => {
-    if (open && isLoggedIn) {
+    if (open && currentStaff) {
       fetchRequests();
     }
-  }, [open, isLoggedIn]);
+  }, [open, currentStaff]);
 
   const fetchRequests = async () => {
     setLoading(true);
@@ -83,9 +96,12 @@ export default function StaffPortalModal({
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
-    if (username.trim() === STAFF_USER && password === STAFF_PASS) {
-      setIsLoggedIn(true);
-      sessionStorage.setItem("arianeel_staff_auth", "true");
+    const matched = STAFF_ACCOUNTS.find(
+      (s) => s.username === username.trim() && s.password === password.trim()
+    );
+    if (matched) {
+      setCurrentStaff(matched);
+      sessionStorage.setItem("arianeel_staff_user", matched.username);
       setUsername("");
       setPassword("");
     } else {
@@ -94,11 +110,13 @@ export default function StaffPortalModal({
   };
 
   const handleLogout = () => {
-    setIsLoggedIn(false);
-    sessionStorage.removeItem("arianeel_staff_auth");
+    setCurrentStaff(null);
+    sessionStorage.removeItem("arianeel_staff_user");
   };
 
   if (!open) return null;
+
+  const isLoggedIn = Boolean(currentStaff);
 
   const filteredRequests =
     selectedCategory === "همه"
@@ -124,10 +142,14 @@ export default function StaffPortalModal({
             </div>
             <div>
               <h3 className="text-base font-bold text-white">
-                {isLoggedIn ? "پنل مدیریت درخواست‌های پرسنل" : "ورود پرسنل"}
+                {currentStaff
+                  ? `خوش آمدید، ${currentStaff.fullName}`
+                  : "ورود پرسنل"}
               </h3>
               <p className="text-[11px] text-slate-400">
-                گروه توسعه آریانیل
+                {currentStaff
+                  ? `${currentStaff.role} • پنل درخواست‌ها`
+                  : "گروه توسعه آریانیل"}
               </p>
             </div>
           </div>
