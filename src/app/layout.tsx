@@ -10,7 +10,7 @@ const vazirmatn = Vazirmatn({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://arianeel.ir"),
+  metadataBase: new URL("https://arianeel.darkube.ir"),
   title: {
     default:
       "گروه توسعه آریانیل | طراحی معماری، مکانیک ساختمان، طراحی سایت و توسعه کسب‌وکار در مشهد",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fa_IR",
-    url: "https://arianeel.ir",
+    url: "https://arianeel.darkube.ir",
     siteName: "گروه توسعه آریانیل",
     title: "گروه توسعه آریانیل | معماری، مکانیک، وب و توسعه کسب‌وکار در مشهد",
     description:
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     images: ["/images/hero-architectural.jpg"],
   },
   alternates: {
-    canonical: "https://arianeel.ir",
+    canonical: "https://arianeel.darkube.ir",
   },
 };
 
@@ -78,12 +78,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "ProfessionalService",
-      "@id": "https://arianeel.ir/#organization",
+      "@id": "https://arianeel.darkube.ir/#organization",
       name: "گروه توسعه آریانیل",
       alternateName: ["آریانیل", "Arianeel Development Group", "ARIANEEL SYSTEM"],
-      url: "https://arianeel.ir",
-      logo: "https://arianeel.ir/images/arianeel-logo.png",
-      image: "https://arianeel.ir/images/hero-architectural.jpg",
+      url: "https://arianeel.darkube.ir",
+      logo: "https://arianeel.darkube.ir/images/arianeel-logo.png",
+      image: "https://arianeel.darkube.ir/images/hero-architectural.jpg",
       description:
         "گروه توسعه آریانیل پیشرو در طراحی معماری ساختمان (BIM)، مهندسی مکانیک و تاسیسات (HVAC)، طراحی و توسعه وب‌سایت مدرن و مشاوره توسعه کسب‌وکار در مشهد.",
       telephone: "+989363796401",

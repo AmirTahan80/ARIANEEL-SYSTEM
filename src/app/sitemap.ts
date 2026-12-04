@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://arianeel.ir";
+  const baseUrl = "https://arianeel.darkube.ir";
   return [
     {
       url: baseUrl,

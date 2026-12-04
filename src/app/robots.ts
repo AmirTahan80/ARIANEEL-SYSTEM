@@ -19,6 +19,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://arianeel.ir/sitemap.xml",
+    sitemap: "https://arianeel.darkube.ir/sitemap.xml",
   };
 }
