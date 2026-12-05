@@ -20,10 +20,10 @@ const SECTION_IDS = [
 function SectionReveal({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 22 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.25 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       className="w-full"
     >
       {children}
@@ -34,49 +34,13 @@ function SectionReveal({ children }: { children: React.ReactNode }) {
 export default function HomePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
-  const isAnimatingRef = useRef(false);
 
-  const smoothScrollToElement = useCallback((target: HTMLElement) => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const startTop = container.scrollTop;
-    const targetTop = target.offsetTop - 64; // account for fixed header
-    const distance = targetTop - startTop;
-    const duration = 680;
-    let startTime: number | null = null;
-
-    isAnimatingRef.current = true;
-
-    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const elapsed = timestamp - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      container.scrollTop = startTop + distance * easeOutCubic(progress);
-
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        setTimeout(() => {
-          isAnimatingRef.current = false;
-        }, 80);
-      }
-    };
-
-    requestAnimationFrame(step);
+  const scrollToSection = useCallback((id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }, []);
-
-  const scrollToSection = useCallback(
-    (id: string) => {
-      const el = document.getElementById(id);
-      if (el) {
-        smoothScrollToElement(el);
-      }
-    },
-    [smoothScrollToElement]
-  );
 
   // Track active section with IntersectionObserver
   useEffect(() => {
@@ -100,15 +64,13 @@ export default function HomePage() {
       },
       {
         root: container,
-        threshold: 0.45,
+        threshold: 0.35,
       }
     );
 
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
   }, []);
-
-  // Native scrolling (wheel & middle-button auto-scroll) works smoothly with CSS scroll-snap-type: y proximity.
 
   return (
     <div className="min-h-screen bg-[#0b0f17] text-slate-100">

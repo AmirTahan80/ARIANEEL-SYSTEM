@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 
 export interface StoredRequest {
@@ -17,7 +18,11 @@ export interface StoredRequest {
   createdAt: string;
 }
 
-const DB_PATH = path.join(process.cwd(), "requests-data.json");
+const DB_PATH = path.join(os.tmpdir(), "arianeel-requests.json");
+
+declare global {
+  var __arianeelRequests: StoredRequest[] | undefined;
+}
 
 const CATEGORY_ROUTING: Record<
   string,
@@ -46,17 +51,30 @@ const CATEGORY_ROUTING: Record<
 };
 
 async function readRequests(): Promise<StoredRequest[]> {
+  if (globalThis.__arianeelRequests) {
+    return globalThis.__arianeelRequests;
+  }
   try {
     const raw = await fs.readFile(DB_PATH, "utf-8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (Array.isArray(parsed)) {
+      globalThis.__arianeelRequests = parsed;
+      return parsed;
+    }
   } catch {
-    return [];
+    // ignore if file does not exist yet
   }
+  globalThis.__arianeelRequests = [];
+  return [];
 }
 
 async function writeRequests(items: StoredRequest[]): Promise<void> {
-  await fs.writeFile(DB_PATH, JSON.stringify(items, null, 2), "utf-8");
+  globalThis.__arianeelRequests = items;
+  try {
+    await fs.writeFile(DB_PATH, JSON.stringify(items, null, 2), "utf-8");
+  } catch {
+    // keep in-memory store even if disk write is unavailable
+  }
 }
 
 export async function GET() {
