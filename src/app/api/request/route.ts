@@ -10,7 +10,12 @@ import {
 
 export async function GET() {
   const items = await readRequests();
-  return NextResponse.json({ ok: true, requests: items });
+  return NextResponse.json({
+    ok: true,
+    smtpConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+    telegramProxyConfigured: Boolean(process.env.TELEGRAM_API_BASE),
+    requests: items,
+  });
 }
 
 export async function POST(req: Request) {

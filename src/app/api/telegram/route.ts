@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   CATEGORY_ROUTING,
   StoredRequest,
+  TELEGRAM_API_BASE,
   TELEGRAM_BOT_TOKEN,
   readRequests,
   registerAdminChatId,
@@ -71,7 +72,7 @@ const TEAM_PROFILES: Record<string, string> = {
 
 async function tgCall(method: string, payload: Record<string, unknown>) {
   const res = await fetch(
-    `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/${method}`,
+    `${TELEGRAM_API_BASE}/bot${TELEGRAM_BOT_TOKEN}/${method}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -173,25 +174,40 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   if (searchParams.get("action") === "setup") {
     const webhookUrl = "https://arianeel.darkube.ir/api/telegram";
-    const webhookRes = await tgCall("setWebhook", { url: webhookUrl });
-    const commandsRes = await tgCall("setMyCommands", {
-      commands: [
-        { command: "start", description: "شروع و نمایش منوی اصلی" },
-        { command: "request", description: "ثبت درخواست پروژه" },
-        { command: "team", description: "ارتباط با تیم آریانیل" },
-        { command: "about", description: "درباره گروه توسعه آریانیل" },
-      ],
-    });
-    return NextResponse.json({
-      ok: true,
-      webhookUrl,
-      webhookRes,
-      commandsRes,
-    });
+    try {
+      const webhookRes = await tgCall("setWebhook", { url: webhookUrl });
+      const commandsRes = await tgCall("setMyCommands", {
+        commands: [
+          { command: "start", description: "شروع و نمایش منوی اصلی" },
+          { command: "request", description: "ثبت درخواست پروژه" },
+          { command: "team", description: "ارتباط با تیم آریانیل" },
+          { command: "about", description: "درباره گروه توسعه آریانیل" },
+        ],
+      });
+      return NextResponse.json({
+        ok: true,
+        apiBase: TELEGRAM_API_BASE,
+        webhookUrl,
+        webhookRes,
+        commandsRes,
+      });
+    } catch (err) {
+      return NextResponse.json(
+        {
+          ok: false,
+          apiBase: TELEGRAM_API_BASE,
+          error:
+            "اتصال به سرور تلگرام برقرار نشد (احتمالاً به دلیل محدودیت دسترسی شبکه سرور به api.telegram.org). متغیر TELEGRAM_API_BASE را روی یک Cloudflare Worker تنظیم کنید.",
+          details: err instanceof Error ? err.message : String(err),
+        },
+        { status: 502 }
+      );
+    }
   }
 
   return NextResponse.json({
     ok: true,
+    apiBase: TELEGRAM_API_BASE,
     status: "Arianeel Telegram Bot Webhook is active",
   });
 }

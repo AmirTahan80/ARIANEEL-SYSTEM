@@ -22,6 +22,9 @@ const DB_PATH = path.join(os.tmpdir(), "arianeel-requests.json");
 export const TELEGRAM_BOT_TOKEN =
   process.env.TELEGRAM_BOT_TOKEN ||
   "9003791065:AAEdeM3lXcJr8RAwWWGAJ7-glKdNy5T0-p0";
+export const TELEGRAM_API_BASE = (
+  process.env.TELEGRAM_API_BASE || "https://api.telegram.org"
+).replace(/\/$/, "");
 
 declare global {
   var __arianeelRequests: StoredRequest[] | undefined;
@@ -105,7 +108,7 @@ async function resolveTelegramChatIds(): Promise<string[]> {
   }
   try {
     const res = await fetch(
-      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates`,
+      `${TELEGRAM_API_BASE}/bot${TELEGRAM_BOT_TOKEN}/getUpdates`,
       { signal: AbortSignal.timeout(5000) }
     );
     const data = await res.json();
@@ -161,7 +164,7 @@ export async function sendTelegramNotification(
 
     for (const chatId of chatIds) {
       await fetch(
-        `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
+        `${TELEGRAM_API_BASE}/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -180,7 +183,7 @@ export async function sendTelegramNotification(
         docForm.append("document", file, file.name);
         docForm.append("caption", `📎 فایل پیوست درخواست ${record.name}`);
         await fetch(
-          `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`,
+          `${TELEGRAM_API_BASE}/bot${TELEGRAM_BOT_TOKEN}/sendDocument`,
           {
             method: "POST",
             body: docForm,
