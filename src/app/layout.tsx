@@ -71,6 +71,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://arianeel.darkube.ir",
   },
+  verification: {
+    google: "pn43Y3du47QUkfTFUINnw63W7l6eY8v1uh2DKWLuRGU",
+  },
 };
 
 const jsonLd = {
