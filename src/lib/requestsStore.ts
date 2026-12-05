@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import os from "os";
 import path from "path";
+import nodemailer from "nodemailer";
 
 export interface StoredRequest {
   id: string;
@@ -190,5 +191,74 @@ export async function sendTelegramNotification(
     }
   } catch {
     // Never fail request submission if Telegram notification fails
+  }
+}
+
+export async function sendEmailNotification(
+  record: StoredRequest,
+  file: File | null = null
+): Promise<boolean> {
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASS;
+  if (!smtpUser || !smtpPass) {
+    return false;
+  }
+
+  try {
+    const port = Number(process.env.SMTP_PORT || 465);
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.gmail.com",
+      port,
+      secure: port === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+
+    const attachments =
+      file && file.size > 0
+        ? [
+            {
+              filename: file.name,
+              content: Buffer.from(await file.arrayBuffer()),
+            },
+          ]
+        : [];
+
+    const htmlBody = `
+      <div dir="rtl" style="font-family: Tahoma, Arial, sans-serif; line-height: 1.8; color: #111827;">
+        <h2 style="color: #b08d48;">درخواست جدید در وب‌سایت گروه توسعه آریانیل</h2>
+        <p><strong>دسته‌بندی:</strong> ${record.category}</p>
+        <p><strong>نام درخواست‌کننده:</strong> ${record.name}</p>
+        <p><strong>شماره تماس:</strong> ${record.phone}</p>
+        ${record.email ? `<p><strong>ایمیل:</strong> ${record.email}</p>` : ""}
+        <p><strong>نوع درخواست:</strong> ${
+          record.clientType === "company" ? "شرکت / سازمان" : "پروژه شخصی"
+        }</p>
+        ${
+          record.clientType === "company"
+            ? `<p><strong>نام شرکت:</strong> ${record.companyName} | <strong>شماره ثبت:</strong> ${record.registrationNumber}</p>`
+            : ""
+        }
+        <p><strong>توضیحات پروژه:</strong><br/>${record.description}</p>
+        <hr/>
+        <p style="font-size: 12px; color: #64748b;">مسئول ارجاع: ${record.routedTo.staffName}</p>
+      </div>
+    `;
+
+    await transporter.sendMail({
+      from: process.env.SMTP_FROM || `"گروه توسعه آریانیل" <${smtpUser}>`,
+      to: record.routedTo.staffEmail,
+      replyTo: record.email || undefined,
+      subject: `درخواست جدید (${record.category}) - ${record.name}`,
+      html: htmlBody,
+      attachments,
+    });
+
+    return true;
+  } catch (err) {
+    console.error("[ARIANEEL EMAIL ERROR]", err);
+    return false;
   }
 }

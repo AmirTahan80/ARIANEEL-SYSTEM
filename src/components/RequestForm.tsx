@@ -48,6 +48,7 @@ export default function RequestForm({
     staffName: string;
     staffEmail: string;
     category: string;
+    emailSent: boolean;
   } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -82,6 +83,7 @@ export default function RequestForm({
           staffName: data.routedTo.staffName,
           staffEmail: data.routedTo.staffEmail,
           category: data.category,
+          emailSent: Boolean(data.emailSent),
         });
         setName("");
         setPhone("");
@@ -108,11 +110,23 @@ export default function RequestForm({
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
           درخواست شما در دسته‌بندی{" "}
           <span className="text-white font-semibold">«{result.category}»</span>{" "}
-          به{" "}
+          ثبت و به{" "}
           <span className="text-[#e2c785] font-semibold">
             {result.staffName}
           </span>{" "}
-          (<span dir="ltr">{result.staffEmail}</span>) ارجاع داده شد.
+          ارجاع داده شد
+          {result.emailSent ? (
+            <>
+              {" "}
+              و ایمیل اطلاع‌رسانی به{" "}
+              <span dir="ltr" className="text-cyan-300">
+                {result.staffEmail}
+              </span>{" "}
+              ارسال گردید.
+            </>
+          ) : (
+            "."
+          )}
         </p>
         <button
           type="button"

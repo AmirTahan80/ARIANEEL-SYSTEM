@@ -3,6 +3,7 @@ import {
   CATEGORY_ROUTING,
   StoredRequest,
   readRequests,
+  sendEmailNotification,
   sendTelegramNotification,
   writeRequests,
 } from "@/lib/requestsStore";
@@ -74,10 +75,14 @@ export async function POST(req: Request) {
     const existing = await readRequests();
     await writeRequests([newRecord, ...existing]);
 
-    await sendTelegramNotification(newRecord, file);
+    const [emailSent] = await Promise.all([
+      sendEmailNotification(newRecord, file),
+      sendTelegramNotification(newRecord, file),
+    ]);
 
     return NextResponse.json({
       ok: true,
+      emailSent,
       routedTo: target,
       category,
       attachmentName: fileInfo?.name || null,
